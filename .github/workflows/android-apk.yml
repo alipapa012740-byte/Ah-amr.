@@ -1,10 +1,12 @@
-
 name: Build Android APK
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -24,21 +26,28 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          cache: true
 
       - name: Extract project
         run: |
           unzip -o AH_AI_v0.5.2_FIXED.zip -d extracted
-          find extracted -name pubspec.yaml
+          test -f extracted/AH_AI_Core/mobile_voice/pubspec.yaml
+
+      - name: Generate Android files
+        working-directory: extracted/AH_AI_Core/mobile_voice
+        run: flutter create --platforms=android --org com.ahai --project-name ah_ai_mobile .
+
+      - name: Install dependencies
+        working-directory: extracted/AH_AI_Core/mobile_voice
+        run: flutter pub get
 
       - name: Build APK
-        run: |
-          PROJECT=$(dirname "$(find extracted -name pubspec.yaml | head -n 1)")
-          cd "$PROJECT"
-          flutter pub get
-          flutter build apk --debug
+        working-directory: extracted/AH_AI_Core/mobile_voice
+        run: flutter build apk --debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: AH-AI-APK
-          path: extracted/**/build/app/outputs/flutter-apk/app-debug.apk
+          path: extracted/AH_AI_Core/mobile_voice/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
