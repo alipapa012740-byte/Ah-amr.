@@ -33,6 +33,7 @@ jobs:
         run: |
           unzip -o AH_AI_v0.5.2_FIXED.zip -d extracted
           test -f extracted/AH_AI_Core/mobile_voice/pubspec.yaml
+          test -f extracted/AH_AI_Core/mobile_voice/lib/main.dart
 
       - name: Generate Android files
         working-directory: extracted/AH_AI_Core/mobile_voice
@@ -47,9 +48,9 @@ jobs:
         working-directory: extracted/AH_AI_Core/mobile_voice
         run: |
           echo "===== main.dart lines 285-345 ====="
-          nl -ba lib/main.dart | sed -n '285,345'
+          nl -ba lib/main.dart | sed -n '285,345p'
           echo "===== Dart analysis ====="
-          dart analyze lib/main.dart || true
+          dart analyze lib/main.dart
 
       - name: Build APK
         working-directory: extracted/AH_AI_Core/mobile_voice
