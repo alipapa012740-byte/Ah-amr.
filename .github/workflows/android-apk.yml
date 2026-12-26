@@ -3,7 +3,8 @@ name: Build Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
 
 permissions:
   contents: read
@@ -35,11 +36,20 @@ jobs:
 
       - name: Generate Android files
         working-directory: extracted/AH_AI_Core/mobile_voice
-        run: flutter create --platforms=android --org com.ahai --project-name ah_ai_mobile .
+        run: |
+          flutter create --platforms=android --org com.ahai --project-name ah_ai_mobile .
 
       - name: Install dependencies
         working-directory: extracted/AH_AI_Core/mobile_voice
         run: flutter pub get
+
+      - name: Check Dart source
+        working-directory: extracted/AH_AI_Core/mobile_voice
+        run: |
+          echo "===== main.dart lines 285-345 ====="
+          nl -ba lib/main.dart | sed -n '285,345'
+          echo "===== Dart analysis ====="
+          dart analyze lib/main.dart || true
 
       - name: Build APK
         working-directory: extracted/AH_AI_Core/mobile_voice
